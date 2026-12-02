@@ -1,4 +1,3 @@
-
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
@@ -11,6 +10,7 @@ import {
   Thermometer,
   Droplets,
   Info,
+  ShieldAlert,
 } from "lucide-react";
 
 import {
@@ -30,6 +30,9 @@ import Card from "../../components/UI/Card";
 import EmptyState from "../../components/UI/EmptyState";
 import ErrorState from "../../components/UI/ErrorState";
 import LoadingState from "../../components/UI/LoadingState";
+
+const INTERVALO_SENSORES = 30000;
+
 
 // ==========================================
 // FORMATAÇÃO DOS DADOS
@@ -57,9 +60,10 @@ function formatarHorario(value) {
   return new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
     timeStyle: "short",
-    timeZone: "America/Fortaleza",
+    timeZone: "America/Recife",
   }).format(date);
 }
+
 
 // ==========================================
 // DASHBOARD
@@ -73,6 +77,7 @@ export default function Dashboard({
   onRetryTrips,
   tripsList,
 }) {
+
   const navigate = useNavigate();
 
   const [totals, setTotals] = useState({
@@ -95,15 +100,27 @@ export default function Dashboard({
   const [sensorRefresh, setSensorRefresh] =
     useState(0);
 
-  // ==========================================
+  const [sensorAccessDenied, setSensorAccessDenied] =
+    useState(false);
+
+
+  // ========================================
   // INDICADORES DO BACKEND
-  // ==========================================
+  // ========================================
 
   useEffect(() => {
+
     const controller = new AbortController();
+
+    setTotals({
+      data: null,
+      error: "",
+      loading: true,
+    });
 
     dashboardSummary(controller.signal)
       .then((data) => {
+
         if (!controller.signal.aborted) {
           setTotals({
             data,
@@ -111,8 +128,10 @@ export default function Dashboard({
             loading: false,
           });
         }
+
       })
       .catch(() => {
+
         if (!controller.signal.aborted) {
           setTotals({
             data: null,
@@ -121,12 +140,16 @@ export default function Dashboard({
             loading: false,
           });
         }
+
       });
 
     return () => controller.abort();
+
   }, [user?.id, refresh]);
 
+
   function atualizarIndicadores() {
+
     setTotals((previous) => ({
       ...previous,
       error: "",
@@ -134,18 +157,44 @@ export default function Dashboard({
     }));
 
     setRefresh((n) => n + 1);
+
   }
 
-  // ==========================================
-  // THINGSPEAK - TODOS OS PERFIS
-  // ==========================================
+
+  // ========================================
+  // LIMPEZA NA TROCA DE USUÁRIO
+  // ========================================
 
   useEffect(() => {
+
+    setSensorReadings([]);
+    setSensorError("");
+    setSensorAccessDenied(false);
+    setSensorLoading(true);
+
+  }, [user?.id]);
+
+
+  // ========================================
+  // THINGSPEAK — CONSULTA AUTORIZADA
+  // ========================================
+
+  useEffect(() => {
+
     let cancelled = false;
     let running = false;
+    let accessDenied = false;
+    let interval = null;
 
     async function carregarSensores(initial = false) {
-      if (running || cancelled) return;
+
+      if (
+        running ||
+        cancelled ||
+        accessDenied
+      ) {
+        return;
+      }
 
       running = true;
 
@@ -154,54 +203,105 @@ export default function Dashboard({
       }
 
       try {
-        const dados = await listarLeiturasDashboard(100);
+
+        const dados =
+          await listarLeiturasDashboard(100);
 
         if (!cancelled) {
+
           setSensorReadings(dados);
           setSensorError("");
+          setSensorAccessDenied(false);
+
         }
+
       } catch (error) {
-        if (!cancelled) {
-          console.error(
-            "Erro ao consultar ThingSpeak:",
-            error
-          );
+
+        if (cancelled) return;
+
+        const status = error?.response?.status;
+
+        // ----------------------------------
+        // ACESSO NÃO AUTORIZADO
+        // ----------------------------------
+
+        if (status === 403) {
+
+          accessDenied = true;
+
+          clearInterval(interval);
+
+          setSensorReadings([]);
+
+          setSensorAccessDenied(true);
 
           setSensorError(
-            error?.response?.status === 403
-              ? "O backend não autorizou a consulta ao ThingSpeak para este perfil."
-              : "Não foi possível atualizar os dados do ThingSpeak."
+            "Seu perfil não possui autorização para consultar as medições globais do protótipo."
           );
+
+          return;
+
         }
+
+        // ----------------------------------
+        // OUTRAS FALHAS DE COMUNICAÇÃO
+        // ----------------------------------
+
+        setSensorError(
+          "Não foi possível atualizar os dados do ThingSpeak."
+        );
+
       } finally {
+
         running = false;
 
         if (!cancelled) {
           setSensorLoading(false);
         }
+
       }
+
     }
+
+    // Consulta automática a cada 30 segundos.
+
+    interval = setInterval(() => {
+
+      carregarSensores();
+
+    }, INTERVALO_SENSORES);
+
+    // Primeira consulta.
 
     carregarSensores(true);
 
-    // Atualização automática a cada 30 segundos
-    const interval = setInterval(() => {
-      carregarSensores();
-    }, 30000);
-
     return () => {
+
       cancelled = true;
+
       clearInterval(interval);
+
     };
+
   }, [user?.id, sensorRefresh]);
 
+
   function atualizarSensores() {
+
+    if (sensorAccessDenied || sensorLoading) {
+      return;
+    }
+
+    setSensorLoading(true);
+
     setSensorRefresh((n) => n + 1);
+
   }
 
-  // ==========================================
+
+  // ========================================
   // TRATAMENTO DOS DADOS
-  // ==========================================
+  // ========================================
 
   const summary = totals.data || {};
 
@@ -230,11 +330,13 @@ export default function Dashboard({
       Number.isFinite(item.humidity)
     );
 
-  // ==========================================
+
+  // ========================================
   // INDICADORES OPERACIONAIS
-  // ==========================================
+  // ========================================
 
   const metrics = [
+
     {
       title: "Viagens em trânsito",
       value: summary.transitTrips,
@@ -242,6 +344,7 @@ export default function Dashboard({
       icon: Route,
       tone: "neutral",
     },
+
     {
       title: "Cargas monitoradas",
       value: summary.monitoredLoads,
@@ -249,6 +352,7 @@ export default function Dashboard({
       icon: Boxes,
       tone: "neutral",
     },
+
     {
       title: "Sessões ativas",
       value: summary.activeSessions,
@@ -256,6 +360,7 @@ export default function Dashboard({
       icon: Activity,
       tone: "active",
     },
+
     {
       title: "Alertas abertos",
       value: summary.openAlerts,
@@ -263,13 +368,16 @@ export default function Dashboard({
       icon: Bell,
       tone: "warning",
     },
+
   ];
 
-  // ==========================================
+
+  // ========================================
   // INTERFACE
-  // ==========================================
+  // ========================================
 
   return (
+
     <div className="dashboard">
 
       {/* CABEÇALHO PRINCIPAL */}
@@ -283,10 +391,13 @@ export default function Dashboard({
         <div className="dashboard__title-row">
 
           <h1 className="dashboard__title">
+
             {firstName
               ? `Olá, ${firstName}.`
               : "Olá."}
+
             {" "}Visão das suas cargas
+
           </h1>
 
           <Button
@@ -294,6 +405,7 @@ export default function Dashboard({
             disabled={totals.loading}
             onClick={atualizarIndicadores}
           >
+
             <RefreshCw
               size={16}
               className={
@@ -306,6 +418,7 @@ export default function Dashboard({
             {totals.loading
               ? "Atualizando..."
               : "Atualizar indicadores"}
+
           </Button>
 
         </div>
@@ -317,13 +430,16 @@ export default function Dashboard({
 
       </div>
 
+
       {/* ESTADOS DOS INDICADORES */}
 
       {totals.error && (
+
         <div
           className="dashboard__notice dashboard__notice--error"
           role="alert"
         >
+
           <Info
             size={20}
             className="dashboard__notice-icon"
@@ -331,14 +447,19 @@ export default function Dashboard({
           />
 
           <div className="dashboard__notice-content">
+
             <strong>
               Indicadores indisponíveis
             </strong>
 
             <p>{totals.error}</p>
+
           </div>
+
         </div>
+
       )}
+
 
       {/* CARDS OPERACIONAIS */}
 
@@ -347,8 +468,15 @@ export default function Dashboard({
         aria-label="Indicadores da operação"
         aria-busy={totals.loading}
       >
+
         {metrics.map(
-          ({ title, icon: Icon, description, ...metric }) => (
+          ({
+            title,
+            icon: Icon,
+            description,
+            ...metric
+          }) => (
+
             <MetricCard
               key={title}
               title={title}
@@ -362,9 +490,12 @@ export default function Dashboard({
               icon={<Icon size={18} />}
               {...metric}
             />
+
           )
         )}
+
       </section>
+
 
       {/* MONITORAMENTO IOT */}
 
@@ -372,22 +503,29 @@ export default function Dashboard({
         className="dashboard__iot"
         aria-label="Monitoramento IoT"
       >
+
         <div className="dashboard__iot-heading">
 
           <div>
+
             <h2>Monitoramento IoT</h2>
 
             <p>
               Leituras globais do protótipo
               conectado ao ThingSpeak.
             </p>
+
           </div>
 
           <Button
             variant="secondary"
-            disabled={sensorLoading}
+            disabled={
+              sensorLoading ||
+              sensorAccessDenied
+            }
             onClick={atualizarSensores}
           >
+
             <RefreshCw
               size={16}
               className={
@@ -400,81 +538,141 @@ export default function Dashboard({
             {sensorLoading
               ? "Atualizando..."
               : "Atualizar leituras"}
+
           </Button>
 
         </div>
 
-        {/* TEMPERATURA E UMIDADE */}
 
-        <div className="dashboard__sensor-grid">
+        {/* ACESSO RESTRITO AO THINGSPEAK */}
 
-          <MetricCard
-            title="Temperatura"
-            value={formatarMedicao(
-              ultimaTemperatura?.temperature,
-              "°C"
-            )}
-            description={
-              sensorError
-                ? ultimaTemperatura
-                  ? "Último valor disponível; atualização falhou"
-                  : "Dados indisponíveis"
-                : formatarHorario(
-                    ultimaTemperatura?.timestamp
-                  )
-            }
-            icon={<Thermometer size={18} />}
-            tone="neutral"
-          />
+        {sensorAccessDenied ? (
 
-          <MetricCard
-            title="Umidade"
-            value={formatarMedicao(
-              ultimaUmidade?.humidity,
-              "%"
-            )}
-            description={
-              sensorError
-                ? ultimaUmidade
-                  ? "Último valor disponível; atualização falhou"
-                  : "Dados indisponíveis"
-                : formatarHorario(
-                    ultimaUmidade?.timestamp
-                  )
-            }
-            icon={<Droplets size={18} />}
-            tone="neutral"
-          />
+          <Card>
 
-        </div>
+            <div
+              className="dashboard__notice"
+              role="status"
+            >
 
-        {/* GRÁFICO THINGSPEAK */}
+              <ShieldAlert
+                size={24}
+                className="dashboard__notice-icon"
+                aria-hidden="true"
+              />
 
-        <ClimateChart
-          title="Histórico de temperatura e umidade"
-          description={
-            "Leituras globais do ThingSpeak. " +
-            "Não representam uma carga específica."
-          }
-          readings={sensorReadings}
-          loading={sensorLoading}
-          error={sensorError}
-          onRetry={atualizarSensores}
-        />
+              <div className="dashboard__notice-content">
 
-        <p className="dashboard__sensor-info">
-          Última medição recebida:{" "}
-          {formatarHorario(
-            ultimaLeitura?.timestamp
-          )}
-          {" · "}Consulta automática a cada 30 segundos.
-        </p>
+                <strong>
+                  Acesso restrito às leituras globais
+                </strong>
+
+                <p>{sensorError}</p>
+
+                <p>
+                  Você pode consultar as leituras das
+                  sessões às quais possui acesso.
+                </p>
+
+              </div>
+
+            </div>
+
+            <p className="dashboard__sensor-info">
+              Atualização automática suspensa por
+              restrição de acesso.
+            </p>
+
+          </Card>
+
+        ) : (
+
+          <>
+
+            {/* TEMPERATURA E UMIDADE */}
+
+            <div className="dashboard__sensor-grid">
+
+              <MetricCard
+                title="Temperatura"
+                value={formatarMedicao(
+                  ultimaTemperatura?.temperature,
+                  "°C"
+                )}
+                description={
+                  sensorError
+                    ? ultimaTemperatura
+                      ? "Último valor disponível; atualização falhou"
+                      : "Dados indisponíveis"
+                    : formatarHorario(
+                        ultimaTemperatura?.timestamp
+                      )
+                }
+                icon={<Thermometer size={18} />}
+                tone="neutral"
+              />
+
+              <MetricCard
+                title="Umidade"
+                value={formatarMedicao(
+                  ultimaUmidade?.humidity,
+                  "%"
+                )}
+                description={
+                  sensorError
+                    ? ultimaUmidade
+                      ? "Último valor disponível; atualização falhou"
+                      : "Dados indisponíveis"
+                    : formatarHorario(
+                        ultimaUmidade?.timestamp
+                      )
+                }
+                icon={<Droplets size={18} />}
+                tone="neutral"
+              />
+
+            </div>
+
+
+            {/* GRÁFICO THINGSPEAK */}
+
+            <ClimateChart
+              title="Histórico de temperatura e umidade"
+              description={
+                "Leituras globais do ThingSpeak. " +
+                "Não representam uma carga específica."
+              }
+              readings={sensorReadings}
+              loading={sensorLoading}
+              error={sensorError}
+              onRetry={atualizarSensores}
+            />
+
+            <p className="dashboard__sensor-info">
+
+              Última medição recebida:{" "}
+
+              {formatarHorario(
+                ultimaLeitura?.timestamp
+              )}
+
+              {" · "}
+
+              Consulta automática a cada 30 segundos.
+
+            </p>
+
+          </>
+
+        )}
 
       </section>
+
 
       {/* LEITURAS VINCULADAS ÀS SESSÕES */}
 
       <SessionReadingsPanel trips={trips} />
+
 
       {/* VIAGENS EM TRÂNSITO */}
 
@@ -483,6 +681,7 @@ export default function Dashboard({
         <div className="dashboard__section-header">
 
           <div>
+
             <h2 className="dashboard__section-title">
               Viagens em trânsito
             </h2>
@@ -490,52 +689,64 @@ export default function Dashboard({
             <p className="dashboard__section-description">
               Acompanhe as viagens em deslocamento.
             </p>
+
           </div>
 
           <div className="dashboard__trip-actions">
-  {tripsList?.hasNext && (
-    <Button
-      variant="secondary"
-      disabled={tripsList.loading}
-      onClick={tripsList.more}
-    >
-      Carregar mais viagens
-    </Button>
-  )}
 
-  <Button
-    variant="secondary"
-    disabled={
-      tripsLoading ||
-      tripsList?.loading ||
-      !onRetryTrips
-    }
-    onClick={() => onRetryTrips?.()}
-  >
-    <RefreshCw
-      size={16}
-      className={
-        tripsLoading || tripsList?.loading
-          ? "dashboard__refresh--spinning"
-          : ""
-      }
-    />
+            {tripsList?.hasNext && (
 
-    {tripsLoading || tripsList?.loading
-      ? "Atualizando..."
-      : "Atualizar lista de viagens"}
-  </Button>
-</div>
+              <Button
+                variant="secondary"
+                disabled={tripsList.loading}
+                onClick={tripsList.more}
+              >
+
+                Carregar mais viagens
+
+              </Button>
+
+            )}
+
+            <Button
+              variant="secondary"
+              disabled={
+                tripsLoading ||
+                tripsList?.loading ||
+                !onRetryTrips
+              }
+              onClick={() => onRetryTrips?.()}
+            >
+
+              <RefreshCw
+                size={16}
+                className={
+                  tripsLoading || tripsList?.loading
+                    ? "dashboard__refresh--spinning"
+                    : ""
+                }
+              />
+
+              {tripsLoading || tripsList?.loading
+                ? "Atualizando..."
+                : "Atualizar lista de viagens"}
+
+            </Button>
+
+          </div>
 
         </div>
+
 
         {/* AVISO DE REGISTROS CARREGADOS */}
 
         {!tripsLoading && !tripsError && (
+
           <div
             className="dashboard__notice"
             role="status"
           >
+
             <Info
               size={20}
               className="dashboard__notice-icon"
@@ -545,10 +756,13 @@ export default function Dashboard({
             <div className="dashboard__notice-content">
 
               <strong>
+
                 {trips.length}{" "}
+
                 {trips.length === 1
                   ? "viagem carregada"
                   : "viagens carregadas"}
+
               </strong>
 
               <p>
@@ -559,36 +773,49 @@ export default function Dashboard({
               </p>
 
             </div>
+
           </div>
+
         )}
+
 
         {/* TABELA DE VIAGENS */}
 
         {tripsLoading ? (
+
           <LoadingState
             message="Carregando viagens…"
           />
+
         ) : tripsError ? (
+
           <ErrorState
             message={tripsError}
             onRetry={onRetryTrips}
           />
+
         ) : transitTrips.length === 0 ? (
+
           <EmptyState
             title="Nenhuma viagem em trânsito"
             description="Não existem viagens em trânsito entre os registros carregados."
           />
+
         ) : (
+
           <TransitTripsTable
             trips={transitTrips}
             onOpenTrip={() =>
               navigate("/viagens")
             }
           />
+
         )}
 
       </Card>
 
     </div>
+
   );
+
 }

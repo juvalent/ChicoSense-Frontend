@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 import logo from "../../assets/logo-cchicosense-250x80.png";
-import { capabilities } from "../../services/capabilities";
+import { canAccessRoute } from "../../services/capabilities";
 
 const menuItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -103,7 +103,9 @@ export default function Sidebar({
           <p className="sidebar__section-label">Workspace</p>
 
           <ul className="sidebar__list">
-            {menuItems.filter((item) => (item.to !== "/frota" || capabilities(user).readFleet) && (item.to !== "/administracao" || capabilities(user).administer)).map(({ to, label, icon: Icon }) => (
+            {menuItems
+            .filter((item) => canAccessRoute(user, item.to))
+             .map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <NavLink
                   to={to}

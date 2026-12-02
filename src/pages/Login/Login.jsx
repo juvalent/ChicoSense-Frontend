@@ -26,12 +26,107 @@ import {
 import "./LoginVisual.css";
 
 
+// ==========================================
+// GRÁFICO DECORATIVO GLOBAL
+// ==========================================
+
+function LoginBackgroundChart() {
+  const chartPath = `
+    M 0 810
+    C 60 810 85 760 140 775
+    S 230 800 285 745
+    S 370 775 425 725
+    S 510 755 565 705
+    S 650 735 700 680
+    C 745 630 805 660 865 590
+    S 950 465 1030 425
+    S 1140 390 1220 300
+    S 1340 210 1410 130
+    S 1540 65 1600 0
+  `;
+
+  return (
+    <div
+      className="chico-login__global-chart"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="none"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient
+            id="login-global-chart-fill"
+            x1="0%"
+            y1="0%"
+            x2="0%"
+            y2="100%"
+          >
+            <stop
+              offset="0%"
+              stopColor="#C5F51B"
+              stopOpacity="0.16"
+            />
+
+            <stop
+              offset="100%"
+              stopColor="#C5F51B"
+              stopOpacity="0"
+            />
+          </linearGradient>
+        </defs>
+
+        {/* ÁREA ABAIXO DA LINHA */}
+
+        <path
+          d={`${chartPath} V 900 H 0 Z`}
+          fill="url(#login-global-chart-fill)"
+        />
+
+        {/* LINHA PRINCIPAL */}
+
+        <path
+          className="chico-login__global-chart-line"
+          d={chartPath}
+          pathLength="1"
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {/* PONTO DE DESTAQUE */}
+
+        <circle
+          cx="565"
+          cy="705"
+          r="5"
+          fill="#C5F51B"
+        />
+
+        <circle
+          cx="565"
+          cy="705"
+          r="12"
+          fill="none"
+          stroke="#C5F51B"
+          opacity=".35"
+        />
+      </svg>
+    </div>
+  );
+}
+
+
+// ==========================================
+// COMPONENTE LOGIN
+// ==========================================
+
 export default function Login({ onContinue }) {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] =
+    useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -150,6 +245,11 @@ export default function Login({ onContinue }) {
 
     <main className="chico-login">
 
+      {/* GRÁFICO GLOBAL */}
+
+      <LoginBackgroundChart />
+
+
       {/* =====================================
           PAINEL DE APRESENTAÇÃO
       ===================================== */}
@@ -179,7 +279,7 @@ export default function Login({ onContinue }) {
         />
 
 
-        {/* LOGOTIPO ANIMADO */}
+        {/* LOGOTIPO */}
 
         <header className="chico-login__brand">
 
@@ -237,101 +337,6 @@ export default function Login({ onContinue }) {
               <Activity size={19} />
               <span>Decisão</span>
             </div>
-
-          </div>
-
-
-          {/* GRÁFICO DECORATIVO */}
-
-          <div
-            className="chico-login__graphic"
-            aria-hidden="true"
-          >
-
-            <svg
-              viewBox="0 0 600 120"
-              preserveAspectRatio="none"
-            >
-
-              <defs>
-
-                <linearGradient
-                  id="login-chart-fill"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-
-                  <stop
-                    offset="0%"
-                    stopColor="#C5F51B"
-                    stopOpacity="0.18"
-                  />
-
-                  <stop
-                    offset="100%"
-                    stopColor="#C5F51B"
-                    stopOpacity="0"
-                  />
-
-                </linearGradient>
-
-              </defs>
-
-              <g className="chico-login__chart-grid">
-
-                <path d="M0 30 H600" />
-                <path d="M0 60 H600" />
-                <path d="M0 90 H600" />
-
-              </g>
-
-              <path
-                d="
-                  M0 95
-                  C40 95 50 55 90 65
-                  S150 90 190 45
-                  S260 65 300 30
-                  S370 65 410 25
-                  S470 55 510 20
-                  S570 35 600 10
-                  V120 H0 Z
-                "
-                fill="url(#login-chart-fill)"
-              />
-
-              <path
-                className="chico-login__chart-line"
-                d="
-                  M0 95
-                  C40 95 50 55 90 65
-                  S150 90 190 45
-                  S260 65 300 30
-                  S370 65 410 25
-                  S470 55 510 20
-                  S570 35 600 10
-                "
-                pathLength="1"
-              />
-
-              <circle
-                cx="410"
-                cy="25"
-                r="5"
-                fill="#C5F51B"
-              />
-
-              <circle
-                cx="410"
-                cy="25"
-                r="11"
-                fill="none"
-                stroke="#C5F51B"
-                opacity=".35"
-              />
-
-            </svg>
 
           </div>
 
