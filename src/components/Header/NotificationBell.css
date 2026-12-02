@@ -1,0 +1,287 @@
+/* ==========================================
+   CHICOSENSE — CENTRAL DE NOTIFICAÇÕES
+   ========================================== */
+
+.notification-bell {
+    position: relative;
+}
+
+.notification-bell > button {
+    position: relative;
+    cursor: pointer;
+}
+
+.notification-bell--active {
+    color: #dc2626;
+}
+
+
+/* CONTADOR DE NOTIFICAÇÕES */
+
+.notification-bell__count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 20px;
+    background: #dc2626;
+    color: #ffffff;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* PAINEL DE NOTIFICAÇÕES */
+
+.notification-panel {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    z-index: 1000;
+
+    width: min(390px, calc(100vw - 32px));
+
+    border: 1px solid var(--color-border, #dce1e8);
+    border-radius: 16px;
+
+    background: var(--color-surface, Canvas);
+    color: var(--color-text, CanvasText);
+
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+
+/* CABEÇALHO DO PAINEL */
+
+.notification-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px;
+
+    border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+}
+
+.notification-panel__header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.notification-panel__header p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.notification-panel__icon {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 5px;
+}
+
+
+/* MARCAR COMO LIDA */
+
+.notification-panel__read {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+
+    width: 100%;
+    padding: 12px 18px;
+
+    border: 0;
+    background: transparent;
+    color: inherit;
+
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.notification-panel__read:hover {
+    background: rgba(128, 128, 128, 0.06);
+}
+
+
+/* LISTA DE NOTIFICAÇÕES */
+
+.notification-panel__list {
+    max-height: min(420px, 55vh);
+    overflow-y: auto;
+}
+
+
+/* ESTADO VAZIO */
+
+.notification-panel__empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+
+    padding: 24px;
+
+    text-align: center;
+    font-size: 13px;
+}
+
+.notification-panel__empty p {
+    margin: 0;
+    line-height: 1.6;
+    opacity: 0.75;
+}
+
+
+/* ITEM DE NOTIFICAÇÃO */
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    width: 100%;
+    padding: 16px 18px;
+
+    border: 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+
+    background: transparent;
+    color: inherit;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background: rgba(128, 128, 128, 0.08);
+}
+
+.notification-item--unread {
+    background: rgba(220, 38, 38, 0.045);
+}
+
+
+/* ÍCONE DE ANOMALIA */
+
+.notification-item__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 10px;
+
+    color: #dc2626;
+    background: rgba(220, 38, 38, 0.1);
+}
+
+
+/* CONTEÚDO DA NOTIFICAÇÃO */
+
+.notification-item__content {
+    display: grid;
+    flex: 1;
+    gap: 7px;
+
+    min-width: 0;
+}
+
+.notification-item__content strong {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.notification-item__content > span {
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.notification-item__content small {
+    font-size: 11px;
+    opacity: 0.65;
+}
+
+
+/* INDICADOR DE NOTIFICAÇÃO NÃO LIDA */
+
+.notification-item__dot {
+    flex-shrink: 0;
+
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+
+    border-radius: 50%;
+    background: #dc2626;
+}
+
+
+/* RODAPÉ */
+
+.notification-panel__footer {
+    width: 100%;
+    padding: 16px;
+
+    border: 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.15);
+
+    background: transparent;
+    color: inherit;
+
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notification-panel__footer:hover {
+    background: rgba(128, 128, 128, 0.08);
+}
+
+
+/* ACESSIBILIDADE */
+
+.notification-panel button:focus-visible,
+.notification-bell > button:focus-visible {
+    outline: 2px solid #a3c91b;
+    outline-offset: -2px;
+}
+
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .notification-panel {
+        position: fixed;
+        top: 75px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+    }
+
+    .notification-panel__header {
+        padding: 16px;
+    }
+
+    .notification-item {
+        padding: 14px;
+    }
+
+}

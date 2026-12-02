@@ -1,4 +1,3 @@
-
 import { lazy, Suspense } from "react";
 
 import {
@@ -8,11 +7,17 @@ import {
   useLocation,
 } from "react-router-dom";
 
+import { ShieldAlert } from "lucide-react";
+
 import Card from "../components/UI/Card";
 import ListProgress from "../components/UI/ListProgress";
 
 import useIncrementalList from "../hooks/useIncrementalList";
+
 import { tripList } from "../services/pagedLists";
+
+import { canAccessRoute } from "../services/capabilities";
+
 
 // ==========================================
 // CARREGAMENTO DAS PÁGINAS
@@ -62,28 +67,115 @@ const Administracao = lazy(() =>
   import("../pages/Administracao/Administracao")
 );
 
-const pages = [];
 
 // ==========================================
-// PÁGINAS FUTURAS
+// PÁGINAS QUE UTILIZAM A LISTA DE VIAGENS
 // ==========================================
 
-function InitialPage({ title }) {
+const TRIP_LIST_ROUTES = new Set([
+  "/viagens",
+  "/cargas",
+  "/monitoramento",
+  "/etileno",
+  "/alertas",
+  "/historico",
+  "/configuracoes",
+]);
+
+
+// ==========================================
+// ACESSO RESTRITO
+// ==========================================
+
+function AccessDenied() {
+
   return (
     <div>
+
       <h1 className="page-title">
-        {title}
+        Acesso restrito
       </h1>
 
       <Card>
-        <p className="page-placeholder">
-          O conteúdo desta página será implementado
-          nas próximas etapas.
-        </p>
+
+        <div
+          role="alert"
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 16,
+            padding: 16,
+          }}
+        >
+
+          <ShieldAlert
+            size={26}
+            color="#d97706"
+            style={{ flexShrink: 0 }}
+          />
+
+          <div>
+
+            <strong>
+              Você não possui permissão para
+              acessar esta página.
+            </strong>
+
+            <p>
+              Entre em contato com o administrador
+              caso necessite de acesso a esta
+              funcionalidade.
+            </p>
+
+          </div>
+
+        </div>
+
       </Card>
+
     </div>
   );
 }
+
+
+// ==========================================
+// PROTEÇÃO DE ROTAS
+// ==========================================
+
+function ProtectedPage({ user, path, children }) {
+
+  if (!canAccessRoute(user, path)) {
+    return <AccessDenied />;
+  }
+
+  return children;
+}
+
+
+// ==========================================
+// PÁGINA NÃO ENCONTRADA
+// ==========================================
+
+function NotFound() {
+
+  return (
+    <div>
+
+      <h1 className="page-title">
+        Página não encontrada
+      </h1>
+
+      <Card>
+        <p>
+          A página solicitada não existe
+          ou foi removida.
+        </p>
+      </Card>
+
+    </div>
+  );
+}
+
 
 // ==========================================
 // ROTAS DA APLICAÇÃO
@@ -93,6 +185,7 @@ export default function AppRoutes({
   user,
   profile,
 }) {
+
   const location = useLocation();
 
   const list = useIncrementalList(
@@ -106,30 +199,36 @@ export default function AppRoutes({
     list.loading && !trips.length;
 
   const error = list.error;
+
   const reload = list.retry;
 
-  // O Dashboard possui seus próprios controles
-  // de atualização e paginação.
 
   const currentPath =
     location.pathname
       .replace(/\/+$/, "")
       .toLowerCase() || "/";
 
-  const isDashboard =
-    currentPath === "/dashboard" ||
-    currentPath === "/";
+
+  const showTripProgress =
+    TRIP_LIST_ROUTES.has(currentPath) &&
+    canAccessRoute(user, currentPath);
+
 
   return (
-    <>
-      {/* PAGINAÇÃO GLOBAL DAS DEMAIS PÁGINAS */}
 
-      {!isDashboard && (
+    <>
+
+      {/* PAGINAÇÃO APENAS NAS PÁGINAS NECESSÁRIAS */}
+
+      {showTripProgress && (
+
         <ListProgress
           list={list}
           label="viagens"
         />
+
       )}
+
 
       <Suspense
         fallback={
@@ -138,6 +237,7 @@ export default function AppRoutes({
           </p>
         }
       >
+
         <Routes>
 
           {/* ROTA INICIAL */}
@@ -151,6 +251,7 @@ export default function AppRoutes({
               />
             }
           />
+
 
           {/* DASHBOARD */}
 
@@ -169,6 +270,7 @@ export default function AppRoutes({
             }
           />
 
+
           {/* VIAGENS */}
 
           <Route
@@ -183,6 +285,7 @@ export default function AppRoutes({
               />
             }
           />
+
 
           {/* CARGAS */}
 
@@ -199,6 +302,7 @@ export default function AppRoutes({
             }
           />
 
+
           {/* MONITORAMENTO */}
 
           <Route
@@ -214,7 +318,8 @@ export default function AppRoutes({
             }
           />
 
-          {/* ANÁLISES DE ETILENO */}
+
+          {/* ETILENO */}
 
           <Route
             path="/etileno"
@@ -226,7 +331,8 @@ export default function AppRoutes({
             }
           />
 
-          {/* CENTRAL DE ALERTAS */}
+
+          {/* ALERTAS */}
 
           <Route
             path="/alertas"
@@ -240,6 +346,7 @@ export default function AppRoutes({
               />
             }
           />
+
 
           {/* HISTÓRICO */}
 
@@ -255,19 +362,18 @@ export default function AppRoutes({
             }
           />
 
+
           {/* CHICOSENSE IA */}
 
           <Route
             path="/chicosense-ia"
             element={
               <ChicoSenseIA
-                trips={trips}
-                tripsLoading={loading}
-                tripsError={error}
-                onRetryTrips={reload}
+                user={user}
               />
             }
           />
+
 
           {/* CONFIGURAÇÕES */}
 
@@ -282,49 +388,49 @@ export default function AppRoutes({
             }
           />
 
+
           {/* FROTA */}
 
           <Route
             path="/frota"
             element={
-              <Frota user={user} />
+              <ProtectedPage
+                user={user}
+                path="/frota"
+              >
+                <Frota user={user} />
+              </ProtectedPage>
             }
           />
+
 
           {/* ADMINISTRAÇÃO */}
 
           <Route
             path="/administracao"
             element={
-              <Administracao user={user} />
+              <ProtectedPage
+                user={user}
+                path="/administracao"
+              >
+                <Administracao user={user} />
+              </ProtectedPage>
             }
           />
 
-          {/* PÁGINAS FUTURAS */}
-
-          {pages.map(({ path, title }) => (
-            <Route
-              key={path}
-              path={path}
-              element={
-                <InitialPage title={title} />
-              }
-            />
-          ))}
 
           {/* PÁGINA NÃO ENCONTRADA */}
 
           <Route
             path="*"
-            element={
-              <InitialPage
-                title="Página não encontrada"
-              />
-            }
+            element={<NotFound />}
           />
 
         </Routes>
+
       </Suspense>
+
     </>
+
   );
 }

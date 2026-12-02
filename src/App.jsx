@@ -17,6 +17,7 @@ import AppRoutes from "./routes/AppRoutes";
 import { buscarUsuario } from "./services/authService";
 import { getUserProfile, validateUser } from "./services/authProfile";
 import { clearSessionToken, getSessionToken } from "./services/session";
+import useNotifications from "./hooks/useNotifications";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -30,6 +31,10 @@ export default function App() {
   const navigate = useNavigate();
 
   const system = useSystemStatus();
+
+  const notifications = useNotifications(
+  restoring || restoreError ? null : user
+);
 
   // Revalidate the current identity after editing the administrator's own account.
   // The event never supplies a role or user object; only /auth/me can update them.
@@ -225,19 +230,24 @@ export default function App() {
 
               <div className="app-layout__body">
                 <Header
-                  user={user}
-                  profile={profile}
-                  alertCount={0}
-                  onNotificationsClick={() =>
-                    navigate("/alertas")
-                  }
-                  onMenuClick={() =>
-                    setIsMenuOpen(
-                      (current) => !current
-                    )
-                  }
-                  isMenuOpen={isMenuOpen}
-                />
+  key={user.id}
+  user={user}
+  profile={profile}
+  alertCount={notifications.naoLidas}
+  notifications={notifications}
+  onNotificationsClick={() =>
+    navigate("/alertas")
+  }
+  onAnomalyClick={() =>
+    navigate("/chicosense-ia")
+  }
+  onMenuClick={() =>
+    setIsMenuOpen(
+      (current) => !current
+    )
+  }
+  isMenuOpen={isMenuOpen}
+/>
 
                 <main
                   id="main-content"

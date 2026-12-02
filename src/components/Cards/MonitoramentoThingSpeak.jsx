@@ -58,69 +58,109 @@ export default function MonitoramentoThingSpeak() {
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [acessoRestrito, setAcessoRestrito] = useState(false);
+
+  const acessoBloqueado = useRef(false);
   const [agora, setAgora] = useState(Date.now());
 
   const montado = useRef(false);
   const consultando = useRef(false);
 
   async function consultar() {
-    if (consultando.current || !montado.current) {
-      return;
-    }
 
-    consultando.current = true;
-
-    setCarregando(true);
-    setErro("");
-
-    try {
-      const resposta = await obterThingSpeakIA();
-
-      if (montado.current) {
-        setDados(resposta);
-        setAgora(Date.now());
-      }
-    } catch (error) {
-      if (montado.current) {
-        setDados(null);
-
-        const mensagem = error?.response?.data?.detail;
-
-        setErro(
-          typeof mensagem === "string"
-            ? mensagem
-            : "Não foi possível consultar o sensor."
-        );
-      }
-    } finally {
-      consultando.current = false;
-
-      if (montado.current) {
-        setCarregando(false);
-      }
-    }
+  if (
+    consultando.current ||
+    !montado.current ||
+    acessoBloqueado.current
+  ) {
+    return;
   }
 
-  useEffect(() => {
-    montado.current = true;
+  consultando.current = true;
 
-    consultar();
+  setCarregando(true);
+  setErro("");
 
-    const intervalo = setInterval(
-      consultar,
-      INTERVALO_ATUALIZACAO
-    );
+  try {
 
-    const relogio = setInterval(() => {
+    const resposta = await obterThingSpeakIA();
+
+    if (montado.current) {
+      setDados(resposta);
       setAgora(Date.now());
-    }, 1000);
+      setAcessoRestrito(false);
+    }
 
-    return () => {
-      montado.current = false;
-      clearInterval(intervalo);
-      clearInterval(relogio);
-    };
-  }, []);
+  } catch (error) {
+
+    if (montado.current) {
+
+      setDados(null);
+
+      const status = error?.response?.status;
+
+      // A API recusou o acesso para este perfil.
+      if (status === 403) {
+
+        acessoBloqueado.current = true;
+
+        setAcessoRestrito(true);
+
+        setErro(
+          "Seu perfil não possui autorização para consultar a análise ambiental global."
+        );
+
+        return;
+      }
+
+      const mensagem = error?.response?.data?.detail;
+
+      setErro(
+        typeof mensagem === "string"
+          ? mensagem
+          : "Não foi possível consultar a análise ambiental."
+      );
+
+    }
+
+  } finally {
+
+    consultando.current = false;
+
+    if (montado.current) {
+      setCarregando(false);
+    }
+
+  }
+
+}
+
+  useEffect(() => {
+
+  montado.current = true;
+
+  consultar();
+
+  const intervalo = setInterval(
+    consultar,
+    INTERVALO_ATUALIZACAO
+  );
+
+  const relogio = setInterval(() => {
+    setAgora(Date.now());
+  }, 1000);
+
+  return () => {
+
+    montado.current = false;
+
+    clearInterval(intervalo);
+    clearInterval(relogio);
+
+  };
+
+}, []);
+
 
   const horario = dados?.ultima_medicao
     ? new Date(dados.ultima_medicao).getTime()
@@ -154,15 +194,20 @@ export default function MonitoramentoThingSpeak() {
       ? "DADOS_DESATUALIZADOS"
       : dados?.status;
 
-  const titulo = erro
+const titulo = acessoRestrito
+  ? "Acesso restrito"
+  : erro
     ? "Análise indisponível"
     : !dados
       ? "Consultando sensor..."
       : titulosStatus[statusAtual] ||
         "Aguardando análise";
 
-  const recomendacao = erro
-    ? "Verifique a comunicação com o sensor."
+
+const recomendacao = acessoRestrito
+  ? "Entre em contato com o administrador caso necessite de acesso à análise ambiental global."
+  : erro
+    ? "Verifique a disponibilidade do serviço e tente novamente."
     : analiseValida
       ? resultado.recomendacao
       : statusAtual === "DADOS_DESATUALIZADOS"
@@ -186,7 +231,7 @@ export default function MonitoramentoThingSpeak() {
           <button
             type="button"
             onClick={consultar}
-            disabled={carregando}
+            disabled={carregando || acessoRestrito}
           >
             <RefreshCw size={16} />
 
@@ -196,6 +241,16 @@ export default function MonitoramentoThingSpeak() {
           </button>
         </div>
       </header>
+
+      {acessoRestrito && (
+  <p
+    className="thingspeak-ia__limitacao"
+    role="status"
+  >
+    Atualização automática suspensa por restrição
+    de acesso.
+  </p>
+)}
 
       <div
         className={`thingspeak-ia__resultado ${
