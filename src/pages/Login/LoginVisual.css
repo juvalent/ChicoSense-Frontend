@@ -977,3 +977,31 @@
         transition: none;
     }
 }
+.chico-login__qr {
+    display: block;
+    align-self: center;
+    width: min(100%, 220px);
+    height: auto;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--color-border, #dce3eb);
+    border-radius: 12px;
+}
+
+.chico-login__mfa-expiry {
+    margin: 0;
+    color: var(--color-text-muted, #64748b);
+    font-size: 14px;
+}
+
+.chico-login__cancel {
+    align-self: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text, #293343);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
