@@ -1,0 +1,68 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--color-primary);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+/* Variações */
+.button--primary {
+  background-color: var(--color-accent);
+}
+
+.button--primary:hover:not(:disabled) {
+  background-color: #bde51a;
+}
+
+.button--secondary {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.button--ghost {
+  background-color: transparent;
+}
+
+.button--secondary:hover:not(:disabled),
+.button--ghost:hover:not(:disabled) {
+  background-color: var(--color-background);
+}
+
+.button:disabled {
+  opacity: 0.55;
+}
+
+/* Carregamento */
+.button__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: button-spin 800ms linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button__spinner {
+    animation: none;
+  }
+}

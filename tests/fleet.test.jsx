@@ -2,12 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import Frota from "../src/pages/Frota/Frota";
-import Sidebar from "../src/components/Sidebar/Sidebar";
-import App from "../src/App";
-import { setSessionToken } from "../src/services/session";
-import { listFleet, listFleetCompanies, saveFleet } from "../src/services/fleetService";
-import api from "../src/services/api";
+import Frota from "@/modules/frota/pages/Frota";
+import Sidebar from "@/app/layout/Sidebar/Sidebar";
+import App from "@/app/App";
+import { setSessionToken } from "@/shared/services/session";
+import { listFleet, listFleetCompanies, saveFleet } from "@/modules/frota/fleetService";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
 
 const company = { id: "carrier-1", nome: "Transportadora de teste", tipo: "TRANSPORTADORA", ativo: true };

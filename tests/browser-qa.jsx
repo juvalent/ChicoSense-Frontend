@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
-import App from "../src/App";
-import api from "../src/services/api";
-import { setSessionToken } from "../src/services/session";
-import "../src/styles/global.css";
+import App from "@/app/App";
+import api from "@/shared/services/api";
+import { setSessionToken } from "@/shared/services/session";
+import "@/shared/styles/global.css";
 
 if (!["127.0.0.1", "localhost"].includes(location.hostname)) throw new Error("Fixture exclusivamente local.");
 const params = new URLSearchParams(location.search);

@@ -1,13 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import useIncrementalList from "../src/hooks/useIncrementalList";
-import ListProgress from "../src/components/UI/ListProgress";
-import Alertas from "../src/pages/Alertas/Alertas";
-import AppRoutes from "../src/routes/AppRoutes";
-import Etileno from "../src/pages/Etileno/Etileno";
-import api from "../src/services/api";
-import { tripList, cargoList, tripSessionList } from "../src/services/pagedLists";
+import useIncrementalList from "@/shared/hooks/useIncrementalList";
+import ListProgress from "@/shared/components/UI/ListProgress";
+import Alertas from "@/modules/alertas/pages/Alertas";
+import AppRoutes from "@/app/routes/AppRoutes";
+import Etileno from "@/modules/etileno/pages/Etileno";
+import api from "@/shared/services/api";
+import { tripList, cargoList, tripSessionList } from "@/shared/services/pagedLists";
 import { reply, user } from "./helpers";
 
 const rows = Array.from({ length: 47 }, (_, n) => ({ id: `trip-${n}`, status: "PLANEJADA", codigo: `Viagem ${n}`, origem: "Origem", destino: "Destino" }));
@@ -81,6 +81,6 @@ describe("integração das telas", () => {
     fireEvent.change(screen.getByLabelText("Carga dos alertas"), { target: { value: "cargo" } }); await screen.findByRole("option", { name: "Lote teste · ENCERRADA" }); expect(calls).toHaveLength(2);
     fireEvent.change(screen.getByLabelText("Sessão dos alertas"), { target: { value: "session" } }); fireEvent.click(screen.getByText("Abrir avaliação preventiva e alertas")); await waitFor(() => expect(calls).toHaveLength(5));
     fireEvent.change(screen.getByLabelText("Situação dos alertas"), { target: { value: "RESOLVIDO" } }); await waitFor(() => expect(calls.at(-1).url).toContain("alertas?status=RESOLVIDO")); expect(calls.at(-1).params.offset).toBe(0); expect(calls.every((c) => c.method === "get")).toBe(true);
-    expect(within(screen.getByRole("navigation", { name: "Paginação: sessões dos alertas" })).getByText(/Registros carregados/)).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Paginação: sessões dos alertas" })).getByText(/sessões dos alertas carregadas/)).toBeTruthy();
   });
 });

@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import api from "../src/services/api";
-import { availableSensors, partnerPage, dashboardSummary, sensorQuery } from "../src/services/backendIntegrationService";
-import { readingQuery, readAcquisitionQuality } from "../src/services/acquisitionService";
-import QualityIntervals from "../src/components/Monitoring/QualityIntervals";
-import SensorProvisioning from "../src/components/Monitoring/SensorProvisioning";
-import BusinessPartners from "../src/pages/Administracao/BusinessPartners";
-import Dashboard from "../src/pages/Dashboard/Dashboard";
+import api from "@/shared/services/api";
+import { availableSensors, partnerPage, dashboardSummary, sensorQuery } from "@/shared/services/backendIntegrationService";
+import { readingQuery, readAcquisitionQuality } from "@/modules/monitoramento/acquisitionService";
+import QualityIntervals from "@/modules/monitoramento/operacional/QualityIntervals";
+import SensorProvisioning from "@/modules/monitoramento/operacional/SensorProvisioning";
+import BusinessPartners from "@/modules/administracao/pages/BusinessPartners";
+import Dashboard from "@/modules/dashboard/pages/Dashboard";
 import { reply, user } from "./helpers";
 
 const frame = { inicio: "2026-11-24T10:00:00Z", fim: "2026-11-24T11:00:00Z", revisao: 0, intervalo_maximo_s: "60" };
@@ -54,7 +54,7 @@ describe("interfaces conectadas ao backend", () => {
     render(<MemoryRouter><Dashboard user={user()} trips={[]} /></MemoryRouter>);expect(await screen.findByText("17")).toBeTruthy();expect(screen.getByText("42")).toBeTruthy();expect(screen.getByText("9")).toBeTruthy();
   });
   it("falha de resumo mantém indisponibilidade explícita", async () => {
-    api.defaults.adapter=async(c)=>reply(c,{},503);render(<MemoryRouter><Dashboard user={user()} /></MemoryRouter>);expect(await screen.findByRole("alert")).toBeTruthy();expect(screen.getAllByText("Dados indisponíveis")).toHaveLength(4);
+    api.defaults.adapter=async(c)=>reply(c,{},503);render(<MemoryRouter><Dashboard user={user()} /></MemoryRouter>);expect(await screen.findAllByRole("alert")).not.toHaveLength(0);expect(within(screen.getByRole("region", { name: "Indicadores da operação" })).getAllByText("Dados indisponíveis")).toHaveLength(4);
   });
   it("pagina intervalos com revisão e janela fixadas", async () => {
     const calls=[];api.defaults.adapter=async(c)=>{calls.push(c);return reply(c,{sessao_id:"session",...frame,total:21,intervalos:[{sensor_id:"sensor",tipo:"TEMPERATURA",inicio:frame.inicio,fim:frame.fim,duracao_s:"3600",motivo:"SEM_LEITURAS"}]});};

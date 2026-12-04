@@ -1,0 +1,83 @@
+.switch-field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.switch-field__label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+
+.switch-field__control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.switch-field__input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch-field__track {
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 20px;
+  background-color: #c8d0dc;
+  transition: background-color 150ms ease;
+}
+
+.switch-field__track::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(45 55 72 / 15%);
+  transition: transform 150ms ease;
+}
+
+.switch-field__input:checked + .switch-field__track {
+  background-color: var(--color-accent);
+}
+
+.switch-field__input:checked + .switch-field__track::after {
+  transform: translateX(18px);
+}
+
+.switch-field__input:focus-visible + .switch-field__track {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
+.switch-field--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switch-field__input:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-field__track,
+  .switch-field__track::after {
+    transition: none;
+  }
+}

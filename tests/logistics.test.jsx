@@ -2,12 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
 import { describe, expect, it, vi } from "vitest";
-import Cargas from "../src/pages/Cargas/Cargas";
-import LogisticsRecords from "../src/components/Logistics/LogisticsRecords";
-import TripOperations from "../src/components/Logistics/TripOperations";
-import { canOperateTrip, logisticsPayload, nextStates, readLogistics, tripPayload } from "../src/services/logisticsService";
-import { listarViagens } from "../src/services/viagemService";
-import api from "../src/services/api";
+import Cargas from "@/modules/cargas/pages/Cargas";
+import LogisticsRecords from "@/shared/components/Logistics/LogisticsRecords";
+import TripOperations from "@/shared/components/Logistics/TripOperations";
+import { canOperateTrip, logisticsPayload, nextStates, readLogistics, tripPayload } from "@/shared/services/logisticsService";
+import { listarViagens } from "@/modules/viagens/viagemService";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
 
 const carrier = { id: "carrier-1", nome: "Transportadora", tipo: "TRANSPORTADORA", ativo: true };

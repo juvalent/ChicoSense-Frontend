@@ -291,9 +291,15 @@ por consumir, interpretar e apresentar os resultados da API.
 
 ## 🏗️ Arquitetura da solução
 
-O frontend foi estruturado utilizando componentização,
-separação de responsabilidades e serviços especializados
-para comunicação com o backend.
+O frontend utiliza uma arquitetura Feature-Based, organizada
+por funcionalidades do sistema.
+
+Cada módulo reúne seus componentes, páginas, serviços e hooks
+específicos, enquanto os recursos reutilizáveis permanecem
+centralizados na camada compartilhada.
+
+Essa organização facilita a manutenção, a reutilização de código
+e a evolução das funcionalidades da plataforma.
 
 ```mermaid
 flowchart TB
@@ -358,61 +364,96 @@ flowchart TB
 
 ---
 
+
 ## 📁 Project Structure
 
 ```text
 ChicoSense-Frontend/
-│
+├── docs/
 ├── public/
-│
 ├── src/
+│   ├── app/
+│   │   ├── layout/
+│   │   │   ├── Header/
+│   │   │   └── Sidebar/
+│   │   ├── routes/
+│   │   └── App.jsx
 │   │
-│   ├── components/
-│   │   ├── Cards/
-│   │   │   ├── CentralInteligenciaIA.jsx
-│   │   │   ├── FatoresAnalisadosIA.jsx
-│   │   │   ├── MedicoesPersonalizadas.jsx
-│   │   │   ├── MonitoramentoInteligente.jsx
-│   │   │   └── MonitoramentoThingSpeak.jsx
-│   │   │
-│   │   ├── Charts/
-│   │   │   └── GraficoMedicoesIA.jsx
-│   │   │
-│   │   ├── Header/
-│   │   ├── Logistics/
-│   │   └── UI/
+│   ├── assets/
 │   │
-│   ├── hooks/
+│   ├── modules/
+│   │   ├── administracao/
+│   │   ├── alertas/
+│   │   ├── auth/
+│   │   ├── cargas/
+│   │   ├── configuracoes/
+│   │   ├── dashboard/
+│   │   ├── etileno/
+│   │   ├── frota/
+│   │   ├── historico/
+│   │   ├── inteligencia/
+│   │   ├── monitoramento/
+│   │   └── viagens/
 │   │
-│   ├── pages/
-│   │   ├── Administracao/
-│   │   ├── Alertas/
-│   │   ├── Cargas/
-│   │   ├── ChicoSenseIA/
-│   │   ├── Configuracoes/
-│   │   ├── Dashboard/
-│   │   ├── Frota/
-│   │   ├── Historico/
-│   │   ├── Monitoramento/
-│   │   └── Viagens/
+│   ├── shared/
+│   │   ├── components/
+│   │   │   ├── Logistics/
+│   │   │   └── UI/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── styles/
+│   │   │   ├── global.css
+│   │   │   └── variables.css
+│   │   └── utils/
+│   │       └── pdf/
 │   │
-│   └── services/
-│       ├── api.js
-│       ├── alertaService.js
-│       ├── cargaService.js
-│       ├── inteligenciaService.js
-│       ├── logisticsService.js
-│       ├── monitoramentoService.js
-│       ├── sensorService.js
-│       └── viagemService.js
+│   └── main.jsx
 │
+├── tests/
+├── .env.example
+├── .gitignore
+├── .oxlintrc.json
 ├── index.html
+├── jsconfig.json
 ├── package.json
+├── package-lock.json
+├── vercel.json
 ├── vite.config.js
+├── vitest.config.js
 └── README.md
 ```
 
+### Organização dos diretórios
+
+| Diretório | Responsabilidade |
+|:---|:---|
+| `app/` | Configuração, layout e rotas da aplicação |
+| `assets/` | Imagens, logotipos e recursos visuais |
+| `modules/` | Funcionalidades específicas do sistema |
+| `shared/` | Componentes, serviços, hooks e estilos compartilhados |
+| `tests/` | Testes automatizados |
+| `docs/` | Documentação do projeto |
+
+### Padronização dos imports
+
+O projeto utiliza o alias `@/` para referenciar o diretório
+`src/`, simplificando os caminhos de importação.
+
+```jsx
+import Button from "@/shared/components/UI/Button";
+import api from "@/shared/services/api";
+```
+
+### Organização dos estilos
+
+Os estilos utilizam CSS convencional, com variáveis globais
+para padronização de cores, dimensões e elementos visuais.
+
+Os estilos específicos são organizados junto aos componentes
+e módulos, mantendo os estilos compartilhados em `shared/`.
+
 ---
+
 
 ## 🔐 Security & Access Control
 
@@ -580,7 +621,8 @@ http://localhost:5173
 | `npm run dev` | Ambiente de desenvolvimento |
 | `npm run build` | Build de produção |
 | `npm run preview` | Visualização local do build |
-
+| `npm run lint` | Análise estática do código |
+| `npm run test` | Execução dos testes automatizados |
 ---
 
 ## ☁️ Infrastructure & Deployment
@@ -704,11 +746,13 @@ gitGraph
 
 ### Architecture
 
+- Arquitetura Feature-Based.
 - Componentização.
 - Separação de responsabilidades.
-- Serviços especializados.
-- Reutilização de hooks.
-- Organização modular.
+- Serviços especializados por módulo.
+- Reutilização de componentes e hooks.
+- Centralização dos recursos compartilhados.
+- Padronização dos imports.
 
 </td>
 <td width="50%">
@@ -786,8 +830,13 @@ gitGraph
 
 ### Phase 05 — Continuous Evolution
 
-- [ ] Aprimoramento visual do módulo de etileno.
-- [ ] Ampliação dos testes automatizados.
+- [x] Reorganização da arquitetura Feature-Based.
+- [x] Padronização dos imports.
+- [x] Remoção de arquivos obsoletos.
+- [x] Centralização das variáveis CSS.
+- [x] Separação inicial dos estilos compartilhados.
+- [ ] Continuidade da modularização dos estilos.
+- [ ] Ampliação e revisão dos testes automatizados.
 - [ ] Revisão das dependências.
 - [ ] Validação contínua das permissões.
 - [ ] Otimização de desempenho.

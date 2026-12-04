@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { AxiosError } from "axios";
-import api from "../src/services/api";
-import { buscarUsuario, confirmarMfa, fazerLogin, loginErrorMessage, retryAfterDeadline } from "../src/services/authService";
-import { validateUser } from "../src/services/authProfile";
-import { canAccessRoute, capabilities } from "../src/services/capabilities";
-import { getSessionToken, setSessionToken } from "../src/services/session";
+import api from "@/shared/services/api";
+import { buscarUsuario, confirmarMfa, fazerLogin, loginErrorMessage, retryAfterDeadline } from "@/modules/auth/authService";
+import { validateUser } from "@/modules/auth/authProfile";
+import { canAccessRoute, capabilities } from "@/shared/services/capabilities";
+import { getSessionToken, setSessionToken } from "@/shared/services/session";
 import { reply, user } from "./helpers";
 
 describe("contrato e papéis reais", () => {

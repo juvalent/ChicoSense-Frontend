@@ -3,10 +3,10 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import AcquisitionPanel from "../src/components/Monitoring/AcquisitionPanel";
-import Monitoramento from "../src/pages/Monitoramento/Monitoramento";
-import { acquisitionPayload, readAcquisitionPage, readAcquisitionQuality } from "../src/services/acquisitionService";
-import api from "../src/services/api";
+import AcquisitionPanel from "@/modules/monitoramento/operacional/AcquisitionPanel";
+import Monitoramento from "@/modules/monitoramento/pages/Monitoramento";
+import { acquisitionPayload, readAcquisitionPage, readAcquisitionQuality } from "@/modules/monitoramento/acquisitionService";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
 
 const minute = Math.floor(Date.now() / 60000) * 60000;

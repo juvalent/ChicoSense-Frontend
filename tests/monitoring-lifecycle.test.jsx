@@ -3,10 +3,10 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import CargoMonitoringPanel from "../src/components/Monitoring/CargoMonitoringPanel";
-import Monitoramento from "../src/pages/Monitoramento/Monitoramento";
-import { declarationPayload, endSessionPayload, inspectSessionHistory, readSessionPage, startSessionPayload } from "../src/services/monitoringLifecycleService";
-import api from "../src/services/api";
+import CargoMonitoringPanel from "@/modules/monitoramento/operacional/CargoMonitoringPanel";
+import Monitoramento from "@/modules/monitoramento/pages/Monitoramento";
+import { declarationPayload, endSessionPayload, inspectSessionHistory, readSessionPage, startSessionPayload } from "@/modules/monitoramento/monitoringLifecycleService";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
 
 const minute = Math.floor(Date.now() / 60000) * 60000;

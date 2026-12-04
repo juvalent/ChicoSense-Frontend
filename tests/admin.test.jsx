@@ -2,12 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import Administracao from "../src/pages/Administracao/Administracao";
-import Sidebar from "../src/components/Sidebar/Sidebar";
-import App from "../src/App";
-import { setSessionToken } from "../src/services/session";
-import { adminPayload, readAdminPage } from "../src/services/adminService";
-import api from "../src/services/api";
+import Administracao from "@/modules/administracao/pages/Administracao";
+import Sidebar from "@/app/layout/Sidebar/Sidebar";
+import App from "@/app/App";
+import { setSessionToken } from "@/shared/services/session";
+import { adminPayload, readAdminPage } from "@/modules/administracao/adminService";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
 
 const company = { id: "company-1", nome: "Empresa de teste", tipo: "TRANSPORTADORA", documento: "FICTICIO", ativo: true };
@@ -144,7 +144,7 @@ describe("usuários, perfil e senha", () => {
     await screen.findByRole("heading", { name: "Administração", level: 1 }); await tab("Usuários");
     fireEvent.click(await screen.findByRole("button", { name: `Editar ${current.nome}` })); fill("Perfil de acesso", "profile-consulta");
     fireEvent.click(screen.getByRole("button", { name: "Salvar cadastro" }));
-    expect(await screen.findByText("Acesso exclusivo a administradores ativos.")).toBeTruthy();
+    expect(await screen.findByText("Você não possui permissão para acessar esta página.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Administração" })).toBeNull();
     expect(calls.some((call) => call.url === "/api/v1/auth/me")).toBe(true);
   });

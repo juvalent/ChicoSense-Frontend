@@ -1,0 +1,30 @@
+.checkbox-field {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.checkbox-field__input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--color-secondary);
+  cursor: pointer;
+}
+
+.checkbox-field__label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+
+.checkbox-field--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.checkbox-field__input:disabled {
+  cursor: not-allowed;
+}

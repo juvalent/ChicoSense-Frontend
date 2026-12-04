@@ -2,9 +2,9 @@ import { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import VirtualInterventionPanel from "../src/components/Monitoring/VirtualInterventionPanel";
-import { allowedVirtualActions, canRequestVirtual, validateVirtual, virtualRequestPayload } from "../src/services/virtualInterventionService";
-import api from "../src/services/api";
+import VirtualInterventionPanel from "@/modules/monitoramento/operacional/VirtualInterventionPanel";
+import { allowedVirtualActions, canRequestVirtual, validateVirtual, virtualRequestPayload } from "@/modules/monitoramento/virtualInterventionService";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
 
 const company = { id: "carrier", tipo: "TRANSPORTADORA", ativo: true };
