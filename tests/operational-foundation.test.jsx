@@ -1,16 +1,16 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import api from "../src/services/api";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
-import { capabilities } from "../src/services/capabilities";
-import { obterMonitoramentoCarga } from "../src/services/cargaService";
-import { listarAlertasSessao } from "../src/services/alertaService";
-import { loadSessionPage } from "../src/services/sessionReadings";
-import CargoDeclaration from "../src/components/Cards/CargoDeclaration";
-import SessionReadingsPanel from "../src/components/Cards/SessionReadingsPanel";
-import Viagens from "../src/pages/Viagens/Viagens";
-import Etileno from "../src/pages/Etileno/Etileno";
+import { capabilities } from "@/shared/services/capabilities";
+import { obterMonitoramentoCarga } from "@/modules/cargas/cargaService";
+import { listarAlertasSessao } from "@/modules/alertas/alertaService";
+import { loadSessionPage } from "@/modules/monitoramento/sessionReadings";
+import CargoDeclaration from "@/modules/cargas/components/CargoDeclaration";
+import SessionReadingsPanel from "@/modules/monitoramento/components/SessionReadingsPanel";
+import Viagens from "@/modules/viagens/pages/Viagens";
+import Etileno from "@/modules/etileno/pages/Etileno";
 
 const carrier = { id: "carrier-1", ativo: true, tipo: "TRANSPORTADORA" };
 const trip = { id: "trip-1", code: "DEMO trip", origin: "Origem", destination: "Destino" };

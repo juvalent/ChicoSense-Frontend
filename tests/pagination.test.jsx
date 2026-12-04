@@ -1,13 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import useIncrementalList from "../src/hooks/useIncrementalList";
-import ListProgress from "../src/components/UI/ListProgress";
-import Alertas from "../src/pages/Alertas/Alertas";
-import AppRoutes from "../src/routes/AppRoutes";
-import Etileno from "../src/pages/Etileno/Etileno";
-import api from "../src/services/api";
-import { tripList, cargoList, tripSessionList } from "../src/services/pagedLists";
+import useIncrementalList from "@/shared/hooks/useIncrementalList";
+import ListProgress from "@/shared/components/UI/ListProgress";
+import Alertas from "@/modules/alertas/pages/Alertas";
+import AppRoutes from "@/app/routes/AppRoutes";
+import Etileno from "@/modules/etileno/pages/Etileno";
+import api from "@/shared/services/api";
+import { tripList, cargoList, tripSessionList } from "@/shared/services/pagedLists";
 import { reply, user } from "./helpers";
 
 const rows = Array.from({ length: 47 }, (_, n) => ({ id: `trip-${n}`, status: "PLANEJADA", codigo: `Viagem ${n}`, origem: "Origem", destino: "Destino" }));

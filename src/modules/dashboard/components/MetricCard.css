@@ -1,0 +1,76 @@
+.metric-card {
+  height: 100%;
+}
+
+.metric-card--active {
+  border-color: var(--color-accent);
+}
+
+.metric-card--warning {
+  border-color: var(--color-warning);
+}
+
+.metric-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metric-card__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.metric-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.metric-card__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Estados */
+.metric-card__icon--neutral,
+.metric-card__icon--warning {
+  color: var(--color-secondary);
+  background-color: #e8eff3;
+}
+
+.metric-card__icon--active {
+  color: var(--color-primary);
+  background-color: var(--color-accent);
+}
+
+.metric-card__icon--success {
+  color: var(--color-success);
+  background-color: #e3f5ef;
+}
+
+.metric-card__value {
+  margin: 20px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.metric-card__description {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}

@@ -2,12 +2,12 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import Administracao from "../src/pages/Administracao/Administracao";
-import Sidebar from "../src/components/Sidebar/Sidebar";
-import App from "../src/App";
-import { setSessionToken } from "../src/services/session";
-import { adminPayload, readAdminPage } from "../src/services/adminService";
-import api from "../src/services/api";
+import Administracao from "@/modules/administracao/pages/Administracao";
+import Sidebar from "@/app/layout/Sidebar/Sidebar";
+import App from "@/app/App";
+import { setSessionToken } from "@/shared/services/session";
+import { adminPayload, readAdminPage } from "@/modules/administracao/adminService";
+import api from "@/shared/services/api";
 import { reply, user } from "./helpers";
 
 const company = { id: "company-1", nome: "Empresa de teste", tipo: "TRANSPORTADORA", documento: "FICTICIO", ativo: true };

@@ -1,0 +1,39 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status-badge__dot {
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status-badge--normal {
+  color: var(--color-success);
+  background-color: #e3f5ef;
+}
+
+.status-badge--attention {
+  color: #99500c;
+  background-color: #fff0e3;
+}
+
+.status-badge--critical {
+  color: var(--color-danger);
+  background-color: #fae9ec;
+}
+
+.status-badge--offline {
+  color: var(--color-secondary);
+  background-color: #e4e9f1;
+}

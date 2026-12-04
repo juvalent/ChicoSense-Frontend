@@ -3,9 +3,9 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { AxiosError } from "axios";
-import App from "../src/App";
-import api from "../src/services/api";
-import { getSessionToken, setSessionToken } from "../src/services/session";
+import App from "@/app/App";
+import api from "@/shared/services/api";
+import { getSessionToken, setSessionToken } from "@/shared/services/session";
 import { reply, user } from "./helpers";
 
 function mount(path = "/login") {

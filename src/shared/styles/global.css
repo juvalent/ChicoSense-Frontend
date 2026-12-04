@@ -1,0 +1,99 @@
+/* Cores e padrões compartilhados do ChicoSense */
+
+@import "./variables.css";
+@import "../components/UI/Button.css";
+@import "../components/UI/Card.css";
+@import "../components/UI/StatusBadge.css";
+@import "../components/UI/Input.css";
+@import "../components/UI/Select.css";
+@import "../components/UI/Checkbox.css";
+@import "../components/UI/Switch.css";
+
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--color-primary);
+  background-color: var(--color-background);
+}
+
+/* Padronização básica do navegador */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+h1,h2,h3, p {
+  margin-top: 0;
+}
+
+p {
+  line-height: 1.6;
+}
+
+/* Destaque para navegação pelo teclado */
+
+:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
+/* Componente MetricCard */
+
+.metric-card {
+  height: 100%;
+}
+
+.metric-card--active {
+  border-color: var(--color-accent);
+}
+
+.metric-card--warning {
+  border-color: var(--color-warning);
+}
+
+.metric-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metric-card__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.metric-card__icon {
+  display: inline-flex;}
