@@ -4,6 +4,7 @@ export async function fazerLogin(email, senha, signal) {
   const { data } = await api.post("/api/v1/auth/login", { email: email.trim(), senha }, { signal });
   if (
     typeof data?.mfa_token !== "string" || !data.mfa_token.trim() ||
+    typeof data.token_type !== "string" || data.token_type.toLowerCase() !== "bearer" ||
     !["mfa_setup", "mfa_verify"].includes(data.next_step) ||
     !Number.isFinite(data.expires_in) || data.expires_in <= 0
   ) {
@@ -29,7 +30,11 @@ export async function iniciarMfa(token, signal) {
 export async function confirmarMfa(step, token, codigo, signal) {
   const endpoint = step === "mfa_setup" ? "activate" : "verify";
   const { data } = await api.post(`/api/v1/auth/mfa/${endpoint}`, { codigo }, mfaConfig(token, signal));
-  if (typeof data?.access_token !== "string" || !data.access_token.trim() || data.access_token === token) {
+  if (
+    typeof data?.access_token !== "string" || !data.access_token.trim() || data.access_token === token ||
+    typeof data.token_type !== "string" || data.token_type.toLowerCase() !== "bearer" ||
+    !Number.isFinite(data.expires_in) || data.expires_in <= 0
+  ) {
     throw new Error("A API não retornou um token de acesso válido.");
   }
 
@@ -52,9 +57,18 @@ export function loginErrorMessage(error, stage) {
   if (status === 403) return "Seu usuário não tem permissão para acessar.";
   if (status === 404) return "O serviço de autenticação não foi encontrado.";
   if (status === 409) return "A configuração do MFA ainda não foi iniciada. Inicie a configuração novamente.";
-  if (status === 422) return "Verifique os dados informados.";
+  if (status === 422) {
+    const details = error.response?.data?.detail;
+    if (Array.isArray(details) && details.length) {
+      return details.map((item) => {
+        const field = Array.isArray(item.loc) ? item.loc.join(".") : "";
+        return [field, item.msg || "Valor inválido"].filter(Boolean).join(": ");
+      }).join("; ");
+    }
+    return "Verifique os dados informados.";
+  }
   if (status === 429) return "Excesso de tentativas. Aguarde antes de tentar novamente.";
-  if (status === 503) return "Serviço de autenticação temporariamente indisponível.";
+  if (status === 503) return "Serviço de autenticação temporariamente indisponível. Se persistir, entre em contato com o suporte.";
   if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
     return "O servidor demorou muito para responder. Tente novamente.";
   }

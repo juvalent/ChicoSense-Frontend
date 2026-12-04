@@ -3,6 +3,7 @@ import { AxiosError } from "axios";
 import api from "../src/services/api";
 import { buscarUsuario, confirmarMfa, fazerLogin, loginErrorMessage, retryAfterDeadline } from "../src/services/authService";
 import { validateUser } from "../src/services/authProfile";
+import { canAccessRoute, capabilities } from "../src/services/capabilities";
 import { getSessionToken, setSessionToken } from "../src/services/session";
 import { reply, user } from "./helpers";
 
@@ -12,9 +13,9 @@ describe("contrato e papéis reais", () => {
     api.defaults.adapter = async (config) => {
       calls.push(config);
       return config.url.endsWith("/login")
-        ? reply(config, { mfa_token: "fixture-mfa", next_step: "mfa_verify", expires_in: 300 })
+        ? reply(config, { mfa_token: "fixture-mfa", token_type: "bearer", next_step: "mfa_verify", expires_in: 300 })
         : config.url.endsWith("/verify")
-          ? reply(config, { access_token: "fixture-candidate" })
+          ? reply(config, { access_token: "fixture-candidate", token_type: "bearer", expires_in: 1800 })
           : reply(config, user(role));
     };
     const challenge = await fazerLogin(" tester@example.invalid ", "fixture-password");
@@ -31,8 +32,19 @@ describe("contrato e papéis reais", () => {
     expect(getSessionToken()).toBeNull(); // Service returns validated data; UI owns storage.
   });
 
-  it.each(["produtor", "logistica", "cliente", "GESTOR_ADMIN", "admin", null])("rejeita perfil sem contrato %s", (role) => {
+  it.each(["produtor", "logistica", "cliente", "GESTOR_ADMIN", "admin"])("rejeita perfil sem contrato %s", (role) => {
     expect(() => validateUser(user(role))).toThrow(/Perfil de acesso não reconhecido/);
+  });
+
+  it("preserva identidade e vínculos com perfil nulo sem conceder permissões", () => {
+    const companies = [{ id: "company-1", tipo: "TRANSPORTADORA", ativo: true }];
+    const identity = validateUser(user(null, { perfil_id: null, empresas: companies }));
+    expect(identity.perfil).toBeNull();
+    expect(identity.perfil_id).toBeNull();
+    expect(identity.empresas).toBe(companies);
+    expect(capabilities(identity).admin).toBe(false);
+    expect(capabilities(identity).operate).toBe(false);
+    expect(canAccessRoute(identity, "/dashboard")).toBe(false);
   });
 
   it.each([false, "true", 1, undefined])( "exige ativo booleano true (%s)", (ativo) => {
@@ -66,6 +78,12 @@ describe("contrato e papéis reais", () => {
     expect(retryAfterDeadline({ "retry-after": "15" }, now)).toBe(now + 15_000);
     expect(retryAfterDeadline({ "retry-after": "Thu, 03 Dec 2026 23:00:30 GMT" }, now)).toBe(now + 30_000);
     expect(retryAfterDeadline({}, now)).toBe(now + 60_000);
+  });
+
+  it("usa os detalhes de campo informados em respostas 422", () => {
+    expect(loginErrorMessage({
+      response: { status: 422, data: { detail: [{ loc: ["body", "codigo"], msg: "Formato inválido" }] } },
+    }, "mfa")).toBe("body.codigo: Formato inválido");
   });
 
   it("preserva host HTTPS e exatamente um prefixo API", () => {

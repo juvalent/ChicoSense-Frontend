@@ -110,11 +110,31 @@ export default function useLoginMfa(onContinue) {
         setBlocked(Date.now() < blockedUntil.current);
       }
       const message = loginErrorMessage(err, stage);
+      if (stage === "setup" && err.response?.status === 401) {
+        cancel("O desafio expirou ou não é mais válido. Entre novamente.");
+        return;
+      }
+      if (err.response?.status === 409 && stage === "mfa" && current?.step === "mfa_setup") {
+        try {
+          const image = await iniciarMfa(current.token, signal);
+          if (!isCurrent()) return;
+          setQrCode(image);
+          setCode("");
+          setError("A configuração foi reiniciada. Escaneie o QR Code e informe o código atual.");
+        } catch (setupError) {
+          if (!isCurrent()) return;
+          if (setupError.response?.status === 401) {
+            cancel("O desafio expirou ou não é mais válido. Entre novamente.");
+            return;
+          }
+          setError(loginErrorMessage(setupError, "setup"));
+        }
+        return;
+      }
       if (stage === "usuario") {
         clearSessionToken();
         cancel(message);
       } else {
-        if (err.response?.status === 409 && current?.step === "mfa_setup") setQrCode("");
         setError(message);
       }
     } finally {

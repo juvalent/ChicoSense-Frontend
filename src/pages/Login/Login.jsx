@@ -414,6 +414,7 @@ export default function Login({ onContinue }) {
                       }
                       placeholder="Digite sua senha"
                       autoComplete="current-password"
+                      maxLength={128}
                       value={password}
                       onChange={(event) =>
                         setPassword(event.target.value)
