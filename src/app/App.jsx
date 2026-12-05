@@ -33,7 +33,7 @@ export default function App() {
   const system = useSystemStatus();
 
   const notifications = useNotifications(
-  restoring || restoreError ? null : user
+  restoring || restoreError || !profile ? null : user
 );
 
   // Revalidate the current identity after editing the administrator's own account.
@@ -148,7 +148,7 @@ export default function App() {
     navigate("/login", { replace: true });
   }
 
-  const isAuthenticated = Boolean(user && profile);
+  const isAuthenticated = Boolean(user);
 
   if (restoring) return <main role="status">Verificando sessão…</main>;
   if (restoreError) return (
@@ -160,6 +160,15 @@ export default function App() {
         setRestoreAttempt((value) => value + 1);
       }}>Tentar novamente</button>
       <button type="button" onClick={handleExit}>Voltar ao login</button>
+    </main>
+  );
+  if (user && !profile) return (
+    <main>
+      <h1>Acesso não configurado</h1>
+      <p role="alert">
+        Sua conta ainda não possui um perfil de acesso. Entre em contato com o administrador.
+      </p>
+      <button type="button" onClick={handleExit}>Sair da conta</button>
     </main>
   );
 

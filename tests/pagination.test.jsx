@@ -81,6 +81,6 @@ describe("integração das telas", () => {
     fireEvent.change(screen.getByLabelText("Carga dos alertas"), { target: { value: "cargo" } }); await screen.findByRole("option", { name: "Lote teste · ENCERRADA" }); expect(calls).toHaveLength(2);
     fireEvent.change(screen.getByLabelText("Sessão dos alertas"), { target: { value: "session" } }); fireEvent.click(screen.getByText("Abrir avaliação preventiva e alertas")); await waitFor(() => expect(calls).toHaveLength(5));
     fireEvent.change(screen.getByLabelText("Situação dos alertas"), { target: { value: "RESOLVIDO" } }); await waitFor(() => expect(calls.at(-1).url).toContain("alertas?status=RESOLVIDO")); expect(calls.at(-1).params.offset).toBe(0); expect(calls.every((c) => c.method === "get")).toBe(true);
-    expect(within(screen.getByRole("navigation", { name: "Paginação: sessões dos alertas" })).getByText(/Registros carregados/)).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Paginação: sessões dos alertas" })).getByText(/sessões dos alertas carregadas/)).toBeTruthy();
   });
 });

@@ -56,7 +56,7 @@ describe("interface preventiva", () => {
       const key = c.url.endsWith("configuracoes-ambientais") ? "configuracoes" : c.url.endsWith("avaliacoes-preventivas") ? "avaliacoes" : c.url.endsWith("decisoes") ? "decisoes" : "alertas";
       return reply(c, { total: key === "alertas" ? 1 : 0, [key]: key === "alertas" ? [alert] : [] });
     };
-    render(<Harness />); await open(); fireEvent.click(await screen.findByText("Consultar alerta alert"));
+    render(<Harness />); await open(); fireEvent.click(await screen.findByRole("button", { name: "Consultar alerta", exact: true }));
     await screen.findByText("Cobertura desconhecida"); fireEvent.click(screen.getByRole("button", { name: action, exact: true }));
     fireEvent.change(screen.getByLabelText("Justificativa"), { target: { value: "Verificação humana documentada" } });
     fireEvent.submit(screen.getByRole("form", { name: `${action} alerta` }));

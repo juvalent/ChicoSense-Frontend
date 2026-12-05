@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import api from "@/shared/services/api";
@@ -54,7 +54,7 @@ describe("interfaces conectadas ao backend", () => {
     render(<MemoryRouter><Dashboard user={user()} trips={[]} /></MemoryRouter>);expect(await screen.findByText("17")).toBeTruthy();expect(screen.getByText("42")).toBeTruthy();expect(screen.getByText("9")).toBeTruthy();
   });
   it("falha de resumo mantém indisponibilidade explícita", async () => {
-    api.defaults.adapter=async(c)=>reply(c,{},503);render(<MemoryRouter><Dashboard user={user()} /></MemoryRouter>);expect(await screen.findByRole("alert")).toBeTruthy();expect(screen.getAllByText("Dados indisponíveis")).toHaveLength(4);
+    api.defaults.adapter=async(c)=>reply(c,{},503);render(<MemoryRouter><Dashboard user={user()} /></MemoryRouter>);expect(await screen.findAllByRole("alert")).not.toHaveLength(0);expect(within(screen.getByRole("region", { name: "Indicadores da operação" })).getAllByText("Dados indisponíveis")).toHaveLength(4);
   });
   it("pagina intervalos com revisão e janela fixadas", async () => {
     const calls=[];api.defaults.adapter=async(c)=>{calls.push(c);return reply(c,{sessao_id:"session",...frame,total:21,intervalos:[{sensor_id:"sensor",tipo:"TEMPERATURA",inicio:frame.inicio,fim:frame.fim,duracao_s:"3600",motivo:"SEM_LEITURAS"}]});};

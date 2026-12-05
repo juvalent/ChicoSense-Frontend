@@ -144,7 +144,7 @@ describe("usuários, perfil e senha", () => {
     await screen.findByRole("heading", { name: "Administração", level: 1 }); await tab("Usuários");
     fireEvent.click(await screen.findByRole("button", { name: `Editar ${current.nome}` })); fill("Perfil de acesso", "profile-consulta");
     fireEvent.click(screen.getByRole("button", { name: "Salvar cadastro" }));
-    expect(await screen.findByText("Acesso exclusivo a administradores ativos.")).toBeTruthy();
+    expect(await screen.findByText("Você não possui permissão para acessar esta página.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Administração" })).toBeNull();
     expect(calls.some((call) => call.url === "/api/v1/auth/me")).toBe(true);
   });

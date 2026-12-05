@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Mail,
@@ -18,10 +18,7 @@ import {
 
 import LogoIntro from "@/modules/auth/LogoIntro/LogoIntro";
 
-import {
-  fazerLogin,
-  buscarUsuario,
-} from "@/modules/auth/authService";
+import useLoginMfa from "./useLoginMfa";
 
 import "./LoginVisual.css";
 
@@ -128,114 +125,37 @@ export default function Login({ onContinue }) {
   const [showPassword, setShowPassword] =
     useState(false);
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const { challenge, qrCode, code, setCode, loading, error, blocked, submit, cancel } =
+    useLoginMfa(onContinue);
+  const step = challenge?.step;
+  const setup = step === "mfa_setup";
+  const showCode = step === "mfa_verify" || (setup && qrCode);
+  const titleRef = useRef(null);
+  const previousStep = useRef(step);
 
+  useEffect(() => {
+    if (previousStep.current !== step) titleRef.current?.focus();
+    previousStep.current = step;
+  }, [step]);
 
-  // ==========================================
-  // AUTENTICAÇÃO
-  // ==========================================
-
-  async function handleSubmit(event) {
-
+  function handleSubmit(event) {
     event.preventDefault();
-
-    if (loading) return;
-
-    setError("");
-    setLoading(true);
-
-    sessionStorage.removeItem("chicosense_token");
-
-    try {
-
-      const loginData = await fazerLogin(
-        email.trim(),
-        password
-      );
-
-      const token = loginData?.access_token;
-
-      if (
-        typeof token !== "string" ||
-        !token.trim()
-      ) {
-        throw new Error(
-          "Token de acesso ausente na resposta."
-        );
-      }
-
-      const usuario = await buscarUsuario(token);
-
-      if (
-        !usuario ||
-        typeof usuario !== "object" ||
-        Array.isArray(usuario)
-      ) {
-        throw new Error(
-          "Resposta de usuário inválida."
-        );
-      }
-
-      sessionStorage.setItem(
-        "chicosense_token",
-        token
-      );
-
-      await onContinue({
-        ...usuario,
-        name: usuario.name || usuario.nome || "",
-        email: usuario.email || email.trim(),
-      });
-
-    } catch (err) {
-
-      sessionStorage.removeItem("chicosense_token");
-
-      const status = err?.response?.status;
-
-      if (status === 401) {
-
-        setError(
-          "E-mail ou senha incorretos, ou sessão não autorizada."
-        );
-
-      } else if (status === 403) {
-
-        setError(
-          "Seu usuário não tem permissão para acessar."
-        );
-
-      } else if (status === 422) {
-
-        setError(
-          "Verifique os dados informados."
-        );
-
-      } else if (status === 404) {
-
-        setError(
-          "O serviço de autenticação não foi encontrado."
-        );
-
-      } else {
-
-        setError(
-          err?.message ||
-          "Não foi possível concluir o login. Tente novamente."
-        );
-
-      }
-
-    } finally {
-
-      setPassword("");
-      setShowPassword(false);
-      setLoading(false);
-
-    }
+    submit({
+      email,
+      password,
+      clearPassword() {
+        setPassword("");
+        setShowPassword(false);
+      },
+    });
   }
 
+  const title = setup
+    ? "Configure a autenticação de dois fatores"
+    : step ? "Verificação de segurança" : "Acesse sua conta";
+  let buttonLabel = "Entrar na plataforma";
+  if (setup) buttonLabel = qrCode ? "Ativar autenticação" : "Carregar QR Code";
+  if (step === "mfa_verify") buttonLabel = "Verificar código";
 
   // ==========================================
   // INTERFACE
@@ -388,116 +308,147 @@ export default function Login({ onContinue }) {
 
               </div>
 
-              <span className="chico-login__eyebrow">
-                BEM-VINDO DE VOLTA
-              </span>
+              {!step && (
+                <span className="chico-login__eyebrow">BEM-VINDO DE VOLTA</span>
+              )}
 
-              <h2 id="login-title">
-                Acesse sua conta
-              </h2>
+              <h2 id="login-title" ref={titleRef} tabIndex={-1}>{title}</h2>
 
               <p>
-                Entre com suas credenciais para
-                continuar no ChicoSense.
+                {setup && (
+                  "Adicione uma camada de segurança à sua conta. No Microsoft Authenticator ou Google Authenticator, adicione uma conta e escaneie o QR Code."
+                )}
+                {step === "mfa_verify" && "Abra seu aplicativo autenticador e informe o código de seis dígitos do ChicoSense."}
+                {!step && "Entre com suas credenciais para continuar no ChicoSense."}
               </p>
-
             </div>
 
+            {step ? (
+              <>
+                {qrCode && (
+                  <img className="chico-login__qr" src={qrCode} alt="QR Code para configurar o autenticador" />
+                )}
+                <p className="chico-login__mfa-expiry">
+                  Esta etapa expira às {new Date(challenge.expiresAt).toLocaleTimeString("pt-BR")}.
+                </p>
+                {showCode && (
+                  <div className="chico-login__field">
+                    <label htmlFor="login-code">Código de seis dígitos</label>
+                    <div className="chico-login__input-wrapper">
+                      <LockKeyhole className="chico-login__input-icon" size={19} aria-hidden="true" />
+                      <input
+                        id="login-code"
+                        name="codigo"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        value={code}
+                        onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                        disabled={loading}
+                        required
+                      />
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                {/* E-MAIL */}
 
-            {/* E-MAIL */}
+                <div className="chico-login__field">
 
-            <div className="chico-login__field">
+                  <label htmlFor="login-email">
+                    E-mail
+                  </label>
 
-              <label htmlFor="login-email">
-                E-mail
-              </label>
+                  <div className="chico-login__input-wrapper">
 
-              <div className="chico-login__input-wrapper">
+                    <Mail
+                      className="chico-login__input-icon"
+                      size={19}
+                      aria-hidden="true"
+                    />
 
-                <Mail
-                  className="chico-login__input-icon"
-                  size={19}
-                  aria-hidden="true"
-                />
+                    <input
+                      id="login-email"
+                      name="email"
+                      type="email"
+                      placeholder="nome@empresa.com.br"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) =>
+                        setEmail(event.target.value)
+                      }
+                      disabled={loading}
+                      required
+                    />
 
-                <input
-                  id="login-email"
-                  name="email"
-                  type="email"
-                  placeholder="nome@empresa.com.br"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) =>
-                    setEmail(event.target.value)
-                  }
-                  disabled={loading}
-                  required
-                />
+                  </div>
 
-              </div>
-
-            </div>
+                </div>
 
 
-            {/* SENHA */}
+                {/* SENHA */}
 
-            <div className="chico-login__field">
+                <div className="chico-login__field">
 
-              <label htmlFor="login-password">
-                Senha
-              </label>
+                  <label htmlFor="login-password">
+                    Senha
+                  </label>
 
-              <div className="chico-login__input-wrapper">
+                  <div className="chico-login__input-wrapper">
 
-                <LockKeyhole
-                  className="chico-login__input-icon"
-                  size={19}
-                  aria-hidden="true"
-                />
+                    <LockKeyhole
+                      className="chico-login__input-icon"
+                      size={19}
+                      aria-hidden="true"
+                    />
 
-                <input
-                  id="login-password"
-                  name="password"
-                  type={
-                    showPassword
-                      ? "text"
-                      : "password"
-                  }
-                  placeholder="Digite sua senha"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) =>
-                    setPassword(event.target.value)
-                  }
-                  disabled={loading}
-                  required
-                />
+                    <input
+                      id="login-password"
+                      name="password"
+                      type={
+                        showPassword
+                          ? "text"
+                          : "password"
+                      }
+                      placeholder="Digite sua senha"
+                      autoComplete="current-password"
+                      maxLength={128}
+                      value={password}
+                      onChange={(event) =>
+                        setPassword(event.target.value)
+                      }
+                      disabled={loading}
+                      required
+                    />
 
-                <button
-                  type="button"
-                  className="chico-login__password-toggle"
-                  onClick={() =>
-                    setShowPassword((current) => !current)
-                  }
-                  disabled={loading}
-                  aria-label={
-                    showPassword
-                      ? "Ocultar senha"
-                      : "Mostrar senha"
-                  }
-                >
+                    <button
+                      type="button"
+                      className="chico-login__password-toggle"
+                      onClick={() =>
+                        setShowPassword((current) => !current)
+                      }
+                      disabled={loading}
+                      aria-label={
+                        showPassword
+                          ? "Ocultar senha"
+                          : "Mostrar senha"
+                      }
+                    >
 
-                  {showPassword
-                    ? <EyeOff size={19} />
-                    : <Eye size={19} />
-                  }
+                      {showPassword
+                        ? <EyeOff size={19} />
+                        : <Eye size={19} />
+                      }
 
-                </button>
+                    </button>
 
-              </div>
+                  </div>
 
-            </div>
-
+                </div>
+              </>
+            )}
 
             {/* MENSAGEM DE ERRO */}
 
@@ -522,7 +473,7 @@ export default function Login({ onContinue }) {
             <button
               type="submit"
               className="chico-login__submit"
-              disabled={loading}
+              disabled={loading || blocked}
             >
 
               {loading ? (
@@ -533,13 +484,13 @@ export default function Login({ onContinue }) {
                     className="chico-login__spinner"
                   />
 
-                  Autenticando...
+                  <span role="status">Autenticando...</span>
                 </>
 
               ) : (
 
                 <>
-                  Entrar na plataforma
+                  {buttonLabel}
                   <ArrowRight size={20} />
                 </>
 
@@ -547,6 +498,12 @@ export default function Login({ onContinue }) {
 
             </button>
 
+
+            {step && (
+              <button type="button" className="chico-login__cancel" onClick={() => cancel()}>
+                Voltar ao login
+              </button>
+            )}
 
             {/* INFORMAÇÃO DE SEGURANÇA */}
 

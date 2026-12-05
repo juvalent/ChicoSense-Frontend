@@ -4,6 +4,7 @@ import { clearSessionToken, getSessionToken } from "./session";
 
 const LOGIN_URL = "/api/v1/auth/login";
 const PUBLIC_URLS = [LOGIN_URL, "/health"];
+const MFA_URLS = ["/setup", "/activate", "/verify"].map((path) => `/api/v1/auth/mfa${path}`);
 
 const api = axios.create({
   baseURL: (
@@ -29,8 +30,8 @@ api.interceptors.request.use((config) => {
 
   if (
     token &&
-    config.url !== LOGIN_URL &&
-    !config.headers.Authorization
+    !MFA_URLS.includes(config.url) &&
+    !config.headers.has("Authorization")
   ) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -90,6 +91,7 @@ function extractMessage(error) {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (axios.isCancel(error)) return Promise.reject(error);
     const status = error.response?.status;
     const url = error.config?.url;
     const method = error.config?.method;
@@ -105,7 +107,8 @@ api.interceptors.response.use(
     const sentAuthorization = error.config?.headers?.get?.("Authorization");
     // A delayed 401 for an older token must not invalidate a newer login.
     // Candidate tokens used by /auth/me before login completion are not sessions yet.
-    if (status === 401 && !PUBLIC_URLS.includes(url) && token && sentAuthorization === `Bearer ${token}`) {
+    if (status === 401 && !PUBLIC_URLS.includes(url) && !MFA_URLS.includes(url) &&
+      token && sentAuthorization === `Bearer ${token}`) {
       clearSessionToken();
       window.dispatchEvent(new Event("auth:expired"));
     }

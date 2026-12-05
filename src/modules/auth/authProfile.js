@@ -17,7 +17,7 @@ export function validateUser(user) {
   if (user.ativo !== true) {
     throw new Error("Sua conta está inativa ou não pôde ser validada.");
   }
-  if (!getUserProfile(user)) {
+  if (user.perfil !== null && !getUserProfile(user)) {
     throw new Error("Perfil de acesso não reconhecido. A API deve informar ADMIN, GESTOR, OPERADOR ou CONSULTA.");
   }
   return { ...user, name: user.nome || "" };
