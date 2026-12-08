@@ -19,6 +19,7 @@ import {
 import LogoIntro from "@/modules/auth/LogoIntro/LogoIntro";
 
 import useLoginMfa from "./useLoginMfa";
+import RecoveryCodesPanel from "./RecoveryCodesPanel";
 
 import "./LoginVisual.css";
 
@@ -125,18 +126,58 @@ export default function Login({ onContinue }) {
   const [showPassword, setShowPassword] =
     useState(false);
 
-  const { challenge, qrCode, code, setCode, loading, error, blocked, submit, cancel } =
-    useLoginMfa(onContinue);
+  const {
+    challenge, mode, changeMode, qrCode, code, setCode, batch, storageConfirmed,
+    setStorageConfirmed, loading, error, blocked, submit, cancel, oneTimeAction,
+  } = useLoginMfa(onContinue);
   const step = challenge?.step;
   const setup = step === "mfa_setup";
-  const showCode = step === "mfa_verify" || (setup && qrCode);
+  const recovering = mode === "recover";
+  const rotating = mode === "rotate";
+  const needsPassword = !step && !batch?.accessToken && !batch?.invalid;
+  const showCode = !batch?.invalid && (step === "mfa_verify" || (setup && qrCode));
+  let title = "Acesse sua conta";
+  let description = "Entre com suas credenciais para continuar no ChicoSense.";
+  let buttonLabel = "Entrar na plataforma";
+  if (setup) {
+    title = challenge.recovering ? "Configure seu novo autenticador" : "Configure a autenticação de dois fatores";
+    description = "No Microsoft Authenticator ou Google Authenticator, adicione uma conta e escaneie o QR Code.";
+    buttonLabel = qrCode ? "Ativar autenticação" : "Carregar QR Code";
+  } else if (step === "mfa_verify") {
+    title = "Verificação de segurança";
+    description = "Abra seu aplicativo autenticador e informe o código de seis dígitos do ChicoSense.";
+    buttonLabel = "Verificar código";
+  }
+  if (recovering) {
+    title = "Recupere o acesso";
+    description = "Informe um dos códigos de recuperação que você guardou. Em seguida, configure um novo autenticador. Sem o aplicativo e sem códigos, procure o suporte institucional.";
+    buttonLabel = "Recuperar acesso";
+  }
+  if (rotating) {
+    title = "Gere novos códigos de recuperação";
+    description = "Use o código atual do autenticador. Ao gerar novos códigos de recuperação, o lote anterior perde a validade.";
+    buttonLabel = "Gerar novos códigos";
+  }
+  if (batch) {
+    title = "Guarde seus códigos de recuperação";
+    if (needsPassword) {
+      description = "Informe sua senha para continuar com a confirmação.";
+      buttonLabel = "Entrar para confirmar";
+    } else if (batch.accessToken) {
+      description = "";
+      buttonLabel = "Confirmar armazenamento";
+    } else {
+      description = batch.invalid ? "" : "Aguarde o próximo código do autenticador para concluir o login.";
+      buttonLabel = "Verificar e confirmar armazenamento";
+    }
+  }
   const titleRef = useRef(null);
-  const previousStep = useRef(step);
+  const previousTitle = useRef(title);
 
   useEffect(() => {
-    if (previousStep.current !== step) titleRef.current?.focus();
-    previousStep.current = step;
-  }, [step]);
+    if (previousTitle.current !== title) titleRef.current?.focus();
+    previousTitle.current = title;
+  }, [title]);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -149,13 +190,6 @@ export default function Login({ onContinue }) {
       },
     });
   }
-
-  const title = setup
-    ? "Configure a autenticação de dois fatores"
-    : step ? "Verificação de segurança" : "Acesse sua conta";
-  let buttonLabel = "Entrar na plataforma";
-  if (setup) buttonLabel = qrCode ? "Ativar autenticação" : "Carregar QR Code";
-  if (step === "mfa_verify") buttonLabel = "Verificar código";
 
   // ==========================================
   // INTERFACE
@@ -308,22 +342,26 @@ export default function Login({ onContinue }) {
 
               </div>
 
-              {!step && (
+              {!step && !batch && (
                 <span className="chico-login__eyebrow">BEM-VINDO DE VOLTA</span>
               )}
 
               <h2 id="login-title" ref={titleRef} tabIndex={-1}>{title}</h2>
 
-              <p>
-                {setup && (
-                  "Adicione uma camada de segurança à sua conta. No Microsoft Authenticator ou Google Authenticator, adicione uma conta e escaneie o QR Code."
-                )}
-                {step === "mfa_verify" && "Abra seu aplicativo autenticador e informe o código de seis dígitos do ChicoSense."}
-                {!step && "Entre com suas credenciais para continuar no ChicoSense."}
-              </p>
+              {description && <p>{description}</p>}
             </div>
 
-            {step ? (
+            {batch && !batch.invalid && (
+              <RecoveryCodesPanel
+                key={batch.id}
+                codes={batch.codes}
+                confirmed={storageConfirmed}
+                onConfirm={setStorageConfirmed}
+                loading={loading}
+              />
+            )}
+
+            {step && !batch?.invalid && (
               <>
                 {qrCode && (
                   <img className="chico-login__qr" src={qrCode} alt="QR Code para configurar o autenticador" />
@@ -333,17 +371,23 @@ export default function Login({ onContinue }) {
                 </p>
                 {showCode && (
                   <div className="chico-login__field">
-                    <label htmlFor="login-code">Código de seis dígitos</label>
+                    <label htmlFor="login-code">
+                      {recovering ? "Código de recuperação" : "Código de seis dígitos"}
+                    </label>
                     <div className="chico-login__input-wrapper">
                       <LockKeyhole className="chico-login__input-icon" size={19} aria-hidden="true" />
                       <input
                         id="login-code"
                         name="codigo"
                         type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
+                        inputMode={recovering ? "text" : "numeric"}
+                        autoComplete={recovering ? "off" : "one-time-code"}
+                        autoCapitalize="none"
+                        spellCheck={false}
                         value={code}
-                        onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                        onChange={(event) => setCode(recovering
+                          ? event.target.value.trim()
+                          : event.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
                         disabled={loading}
                         required
                       />
@@ -351,7 +395,8 @@ export default function Login({ onContinue }) {
                   </div>
                 )}
               </>
-            ) : (
+            )}
+            {needsPassword && (
               <>
                 {/* E-MAIL */}
 
@@ -380,6 +425,7 @@ export default function Login({ onContinue }) {
                         setEmail(event.target.value)
                       }
                       disabled={loading}
+                      readOnly={Boolean(batch)}
                       required
                     />
 
@@ -470,10 +516,10 @@ export default function Login({ onContinue }) {
 
             {/* BOTÃO ENTRAR */}
 
-            <button
+            {!batch?.invalid && <button
               type="submit"
               className="chico-login__submit"
-              disabled={loading || blocked}
+              disabled={loading || blocked || Boolean(batch && !storageConfirmed)}
             >
 
               {loading ? (
@@ -496,11 +542,29 @@ export default function Login({ onContinue }) {
 
               )}
 
-            </button>
+            </button>}
 
+            {step === "mfa_verify" && !batch && (
+              <div className="chico-login__mfa-actions">
+                {recovering || rotating ? (
+                  <button type="button" className="chico-login__cancel" disabled={loading} onClick={() => changeMode("totp")}>
+                    Usar código do autenticador
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" className="chico-login__cancel" disabled={loading} onClick={() => changeMode("recover")}>
+                      Não tenho acesso ao autenticador
+                    </button>
+                    <button type="button" className="chico-login__cancel" disabled={loading} onClick={() => changeMode("rotate")}>
+                      Gerar novos códigos de recuperação
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
 
-            {step && (
-              <button type="button" className="chico-login__cancel" onClick={() => cancel()}>
+            {((step && !batch) || batch?.invalid) && (
+              <button type="button" className="chico-login__cancel" disabled={oneTimeAction} onClick={cancel}>
                 Voltar ao login
               </button>
             )}

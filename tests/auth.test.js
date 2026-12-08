@@ -19,7 +19,7 @@ describe("contrato e papéis reais", () => {
           : reply(config, user(role));
     };
     const challenge = await fazerLogin(" tester@example.invalid ", "fixture-password");
-    const token = await confirmarMfa(challenge.next_step, challenge.mfa_token, "012345");
+    const { accessToken: token } = await confirmarMfa(challenge.next_step, challenge.mfa_token, "012345");
     const identity = validateUser(await buscarUsuario(token));
     expect(identity.perfil).toBe(role);
     expect(identity.name).toBe("Tester local");
