@@ -1005,3 +1005,53 @@
     text-decoration: underline;
     cursor: pointer;
 }
+
+.chico-login__cancel:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.chico-login__cancel:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.chico-login__mfa-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+}
+
+.chico-login__recovery {
+    display: grid;
+    gap: 12px;
+    color: var(--color-text, #293343);
+    font-size: 14px;
+}
+
+.chico-login__recovery p {
+    margin: 0;
+}
+
+.chico-login__recovery-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
+    gap: 6px 12px;
+    margin: 0;
+    padding: 12px 12px 12px 32px;
+    border: 1px solid var(--color-border, #dce3eb);
+    border-radius: 12px;
+}
+
+.chico-login__recovery-list code {
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+.chico-login__recovery-confirm {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+}

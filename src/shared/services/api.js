@@ -4,7 +4,7 @@ import { clearSessionToken, getSessionToken } from "./session";
 
 const LOGIN_URL = "/api/v1/auth/login";
 const PUBLIC_URLS = [LOGIN_URL, "/health"];
-const MFA_URLS = ["/setup", "/activate", "/verify"].map((path) => `/api/v1/auth/mfa${path}`);
+const MFA_URLS = ["/setup", "/activate", "/verify", "/recovery", "/recovery-codes"].map((path) => `/api/v1/auth/mfa${path}`);
 
 const api = axios.create({
   baseURL: (
